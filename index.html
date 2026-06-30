@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mosaic & Mortar — Digital Craft Studio</title>
+<meta name="description" content="A one-person studio building considered, accessible interfaces.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mocha:#A5938F;
+    --mocha-dark:#6E5D58;
+    --ethereal:#A0D4E0;
+    --ethereal-dark:#5E97A3;
+    --grey:#F2F0EA;
+    --ink:#2B2624;
+    --paper:#FBFAF7;
+    --line: rgba(43,38,36,0.12);
+    --radius: 14px;
+    --space-1: 0.5rem;
+    --space-2: 1rem;
+    --space-3: 1.5rem;
+    --space-4: 2.5rem;
+    --space-5: 4rem;
+    --font-head: 'Inter', sans-serif;
+    --font-body: 'Roboto', sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:var(--font-body);
+    color:var(--ink);
+    background:var(--paper);
+    line-height:1.6;
+  }
+  img{max-width:100%; display:block;}
+  a{color:inherit;}
+
+  h1,h2,h3{
+    font-family:var(--font-head);
+    line-height:1.15;
+    margin:0 0 var(--space-2);
+    letter-spacing:-0.01em;
+  }
+  h1{font-weight:800; font-size:clamp(2.1rem, 6vw + 1rem, 3.6rem);}
+  h2{font-weight:700; font-size:clamp(1.5rem, 3vw + 1rem, 2.2rem);}
+  h3{font-weight:700; font-size:1.05rem;}
+  p{margin:0 0 var(--space-2);}
+
+  .visually-hidden{
+    position:absolute; width:1px; height:1px; overflow:hidden;
+    clip:rect(0 0 0 0); white-space:nowrap;
+  }
+
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline:3px solid var(--ethereal-dark);
+    outline-offset:3px;
+    border-radius:4px;
+  }
+
+  .skip-link{
+    position:absolute; left:var(--space-2); top:-3rem;
+    background:var(--ink); color:var(--paper);
+    padding:0.6rem 1rem; border-radius:8px; z-index:100;
+    transition:top 0.2s ease;
+  }
+  .skip-link:focus{top:var(--space-2);}
+
+  .wrap{
+    width:100%;
+    max-width:1100px;
+    margin-inline:auto;
+    padding-inline:var(--space-3);
+  }
+
+  /* ---------- Header / Nav ---------- */
+  header.site-header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(251,250,247,0.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-bar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:var(--space-2);
+    padding-block:var(--space-2);
+  }
+  .brand{
+    display:flex; align-items:center; gap:0.6rem;
+    font-family:var(--font-head); font-weight:800; font-size:1.15rem;
+    text-decoration:none;
+  }
+  .brand-mark{
+    width:34px; height:34px; border-radius:9px;
+    background:linear-gradient(135deg, var(--ethereal-dark), var(--mocha-dark));
+    flex-shrink:0;
+  }
+  .nav-toggle{
+    display:flex; align-items:center; justify-content:center;
+    width:42px; height:42px;
+    background:transparent; border:1px solid var(--line); border-radius:9px;
+    cursor:pointer;
+  }
+  .nav-toggle span, .nav-toggle::before, .nav-toggle::after{
+    content:''; display:block; width:18px; height:2px; background:var(--ink);
+    position:relative; transition:transform 0.2s ease, opacity 0.2s ease;
+  }
+  .nav-toggle::before{margin-bottom:5px;}
+  .nav-toggle::after{margin-top:5px;}
+  .nav-toggle[aria-expanded="true"] span{opacity:0;}
+  .nav-toggle[aria-expanded="true"]::before{transform:translateY(7px) rotate(45deg);}
+  .nav-toggle[aria-expanded="true"]::after{transform:translateY(-7px) rotate(-45deg);}
+
+  nav#primary-nav{
+    position:absolute; left:0; right:0; top:100%;
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+    max-height:0; overflow:hidden;
+    transition:max-height 0.25s ease;
+  }
+  nav#primary-nav.open{max-height:320px;}
+  nav#primary-nav ul{
+    list-style:none; margin:0; padding:var(--space-2) var(--space-3) var(--space-3);
+    display:flex; flex-direction:column; gap:var(--space-1);
+  }
+  nav#primary-nav a{
+    text-decoration:none; font-weight:500; padding:0.5rem 0; display:block;
+  }
+  .nav-cta{
+    background:var(--mocha-dark); color:var(--paper) !important;
+    padding:0.55rem 1rem !important; border-radius:8px; text-align:center;
+    margin-top:var(--space-1);
+  }
+
+  @media (min-width:768px){
+    .nav-toggle{display:none;}
+    nav#primary-nav{
+      position:static; max-height:none; border:none; background:transparent;
+    }
+    nav#primary-nav ul{
+      flex-direction:row; align-items:center; padding:0; gap:var(--space-3);
+    }
+    .nav-cta{margin-top:0;}
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding-block:var(--space-5) var(--space-4);
+    background:
+      radial-gradient(circle at 85% 15%, rgba(160,212,224,0.35), transparent 55%),
+      radial-gradient(circle at 10% 90%, rgba(165,147,143,0.25), transparent 50%);
+  }
+  .hero-grid{
+    display:grid;
+    gap:var(--space-4);
+    grid-template-columns:1fr;
+  }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:0.4rem;
+    font-size:0.78rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--ethereal-dark);
+    background:rgba(160,212,224,0.18);
+    border:1px solid rgba(94,151,163,0.35);
+    padding:0.35rem 0.75rem; border-radius:999px;
+    margin-bottom:var(--space-2);
+  }
+  .hero-actions{display:flex; flex-wrap:wrap; gap:var(--space-2); margin-top:var(--space-3);}
+  .btn{
+    display:inline-block; text-decoration:none; font-weight:500;
+    padding:0.8rem 1.4rem; border-radius:10px; border:1px solid transparent;
+    cursor:pointer; font-size:1rem; font-family:var(--font-body);
+  }
+  .btn-primary{background:var(--ink); color:var(--paper);}
+  .btn-secondary{background:transparent; border-color:var(--line); color:var(--ink);}
+
+  .hero-card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:var(--space-3);
+    box-shadow:0 20px 40px -28px rgba(43,38,36,0.35);
+  }
+  .hero-card .swatches{display:flex; gap:0.5rem; margin-bottom:var(--space-2);}
+  .swatch{width:28px; height:28px; border-radius:8px;}
+  .device-frame{
+    aspect-ratio:4/3; border-radius:10px;
+    background:linear-gradient(160deg, var(--grey), #fff);
+    border:1px solid var(--line);
+    display:grid; grid-template-rows:auto 1fr;
+    overflow:hidden;
+  }
+  .device-frame .bar{
+    background:var(--mocha-dark); height:14px;
+  }
+  .device-frame .body{padding:var(--space-2); display:grid; gap:0.5rem;}
+  .device-frame .line{height:8px; border-radius:4px; background:var(--line);}
+  .device-frame .line.w60{width:60%;}
+  .device-frame .line.w40{width:40%;}
+  .device-frame .blocks{display:grid; grid-template-columns:repeat(3,1fr); gap:0.4rem; margin-top:0.4rem;}
+  .device-frame .blocks div{aspect-ratio:1; border-radius:6px; background:rgba(160,212,224,0.45);}
+
+  @media (min-width:768px){
+    .hero-grid{grid-template-columns:1.1fr 0.9fr; align-items:center;}
+  }
+
+  /* ---------- Section shells ---------- */
+  section{padding-block:var(--space-5);}
+  .section-head{max-width:640px; margin-bottom:var(--space-4);}
+  .section-head p{color:var(--mocha-dark);}
+
+  /* ---------- Services (Flexbox micro components) ---------- */
+  .service-row{
+    display:flex; flex-wrap:wrap; gap:var(--space-3);
+  }
+  .service-card{
+    flex:1 1 260px;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:var(--space-3);
+  }
+  .service-icon{
+    width:42px; height:42px; border-radius:10px;
+    background:var(--grey);
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:var(--space-2);
+    font-size:1.2rem;
+  }
+
+  /* ---------- Work (CSS Grid macro layout) ---------- */
+  .work-grid{
+    display:grid;
+    gap:var(--space-3);
+    grid-template-columns:1fr;
+  }
+  @media (min-width:600px){
+    .work-grid{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (min-width:1024px){
+    .work-grid{grid-template-columns:repeat(3,1fr);}
+  }
+  .work-item{
+    border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;
+    background:var(--paper);
+  }
+  .work-thumb{
+    aspect-ratio:16/10;
+    background:linear-gradient(135deg, var(--ethereal), var(--grey));
+  }
+  .work-body{padding:var(--space-2) var(--space-3) var(--space-3);}
+  .tag-row{display:flex; flex-wrap:wrap; gap:0.4rem; margin-top:0.6rem;}
+  .tag{
+    font-size:0.75rem; background:var(--grey); padding:0.25rem 0.6rem; border-radius:999px;
+  }
+
+  /* ---------- Page layout: sidebar + main (CSS Grid macro) ---------- */
+  .layout-demo{
+    display:grid;
+    gap:var(--space-2);
+    grid-template-columns:1fr;
+  }
+  .layout-demo nav{
+    background:var(--grey); border-radius:var(--radius); padding:var(--space-2);
+  }
+  .layout-demo .panel{
+    background:var(--paper); border:1px solid var(--line); border-radius:var(--radius); padding:var(--space-3);
+  }
+  @media (min-width:768px){
+    .layout-demo{grid-template-columns:220px 1fr;}
+  }
+
+  /* ---------- Process timeline ---------- */
+  .timeline{
+    display:grid; gap:var(--space-3);
+    grid-template-columns:1fr;
+  }
+  @media (min-width:768px){
+    .timeline{grid-template-columns:repeat(3,1fr);}
+  }
+  .step{border-left:3px solid var(--ethereal-dark); padding-left:var(--space-2);}
+  .step .num{font-family:var(--font-head); font-weight:800; color:var(--mocha-dark); display:block; margin-bottom:0.3rem;}
+
+  /* ---------- Contact form ---------- */
+  .contact-grid{display:grid; gap:var(--space-4); grid-template-columns:1fr;}
+  @media (min-width:768px){.contact-grid{grid-template-columns:1fr 1fr;}}
+  form{display:grid; gap:var(--space-2);}
+  label{font-weight:500; font-size:0.9rem; display:block; margin-bottom:0.3rem;}
+  input, textarea{
+    width:100%; padding:0.7rem 0.85rem; border-radius:9px;
+    border:1px solid var(--line); font-family:var(--font-body); font-size:1rem;
+    background:var(--paper);
+  }
+  textarea{resize:vertical; min-height:110px;}
+  .form-status{font-size:0.9rem; min-height:1.4em;}
+  .form-status[data-state="success"]{color:#3a7d5c;}
+  .form-status[data-state="error"]{color:#a4423a;}
+
+  /* ---------- Footer ---------- */
+  footer.site-footer{
+    background:var(--ink); color:var(--grey);
+    padding-block:var(--space-4);
+    margin-top:var(--space-5);
+  }
+  .footer-grid{
+    display:grid; gap:var(--space-3);
+    grid-template-columns:1fr;
+  }
+  @media (min-width:600px){
+    .footer-grid{grid-template-columns:repeat(3,1fr);}
+  }
+  footer a{text-decoration:none; opacity:0.85;}
+  footer a:hover{opacity:1; text-decoration:underline;}
+  .footer-bottom{
+    margin-top:var(--space-4); padding-top:var(--space-2);
+    border-top:1px solid rgba(255,255,255,0.12);
+    font-size:0.85rem; opacity:0.7;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{transition-duration:0.001ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<header class="site-header">
+  <div class="wrap nav-bar">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true"></span>
+      Mosaic &amp; Mortar
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primary-nav">
+      <span class="visually-hidden">Menu</span>
+      <span aria-hidden="true"></span>
+    </button>
+    <nav id="primary-nav" aria-label="Primary">
+      <ul>
+        <li><a href="#work">Work</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#process">Process</a></li>
+        <li><a href="#contact" class="nav-cta">Start a project</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content">
+
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Mobile-first · Built by hand</span>
+        <h1>Interfaces that hold their shape on any screen.</h1>
+        <p>I'm a one-person studio designing and building responsive web interfaces — wireframe to working code, no frameworks, no shortcuts.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#work">See the work</a>
+          <a class="btn btn-secondary" href="#contact">Get in touch</a>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="swatches" aria-hidden="true">
+          <span class="swatch" style="background:var(--mocha)"></span>
+          <span class="swatch" style="background:var(--ethereal)"></span>
+          <span class="swatch" style="background:var(--grey); border:1px solid var(--line)"></span>
+        </div>
+        <div class="device-frame" aria-hidden="true">
+          <div class="bar"></div>
+          <div class="body">
+            <div class="line w60"></div>
+            <div class="line w40"></div>
+            <div class="blocks">
+              <div></div><div></div><div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="services">
+    <div class="wrap">
+      <div class="section-head">
+        <p>What I do</p>
+        <h2>Three pillars, one outcome: interfaces that work everywhere.</h2>
+      </div>
+      <div class="service-row">
+        <article class="service-card">
+          <div class="service-icon" aria-hidden="true">🧱</div>
+          <h3>Semantic HTML5</h3>
+          <p>Structure built with the right landmark for the job — header, nav, main, article, footer — so screen readers and search engines understand the page.</p>
+        </article>
+        <article class="service-card">
+          <div class="service-icon" aria-hidden="true">🎨</div>
+          <h3>Responsive CSS</h3>
+          <p>Grid for whole-page layout, Flexbox for components, and clamp() for type that scales smoothly between phone and desktop.</p>
+        </article>
+        <article class="service-card">
+          <div class="service-icon" aria-hidden="true">⚙️</div>
+          <h3>Lightweight JavaScript</h3>
+          <p>Just enough interactivity — menus, form validation, dynamic state — without reaching for a framework before it's needed.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="work" style="background:var(--grey);">
+    <div class="wrap">
+      <div class="section-head">
+        <p>Selected work</p>
+        <h2>A few recent builds</h2>
+      </div>
+      <div class="work-grid">
+        <article class="work-item">
+          <div class="work-thumb" aria-hidden="true"></div>
+          <div class="work-body">
+            <h3>Riverside Market</h3>
+            <p>A storefront site for a local grocer, rebuilt mobile-first.</p>
+            <div class="tag-row"><span class="tag">Grid</span><span class="tag">Forms</span></div>
+          </div>
+        </article>
+        <article class="work-item">
+          <div class="work-thumb" aria-hidden="true"></div>
+          <div class="work-body">
+            <h3>Northwind Studio</h3>
+            <p>Portfolio site with a flexible card layout for case studies.</p>
+            <div class="tag-row"><span class="tag">Flexbox</span><span class="tag">A11y</span></div>
+          </div>
+        </article>
+        <article class="work-item">
+          <div class="work-thumb" aria-hidden="true"></div>
+          <div class="work-body">
+            <h3>Pinecrest Clinic</h3>
+            <p>Appointment request interface with inline validation.</p>
+            <div class="tag-row"><span class="tag">JS</span><span class="tag">Forms</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="layout-example">
+    <div class="wrap">
+      <div class="section-head">
+        <p>A layout pattern, demonstrated</p>
+        <h2>Sidebar and main content, one grid</h2>
+      </div>
+      <div class="layout-demo">
+        <nav aria-label="Example section">
+          <h3>On this page</h3>
+          <p>This block collapses above the main content on phones, and sits beside it from tablet width up — one CSS Grid declaration, no JavaScript.</p>
+        </nav>
+        <div class="panel">
+          <h3>Why it holds together</h3>
+          <p>The outer container is a single-column grid by default. At 768px, it switches to a fixed sidebar plus a flexible main column. The content order in the HTML never changes — only its presentation does.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="process" style="background:var(--grey);">
+    <div class="wrap">
+      <div class="section-head">
+        <p>Process</p>
+        <h2>How a project moves from idea to interface</h2>
+      </div>
+      <div class="timeline">
+        <div class="step">
+          <span class="num">01</span>
+          <h3>Wireframe in grayscale</h3>
+          <p>Hierarchy and flow first. If it doesn't work without color, color won't fix it.</p>
+        </div>
+        <div class="step">
+          <span class="num">02</span>
+          <h3>Build mobile-first</h3>
+          <p>Start at a single column, then use min-width media queries to expand at 768px and 1024px.</p>
+        </div>
+        <div class="step">
+          <span class="num">03</span>
+          <h3>Audit before shipping</h3>
+          <p>Check performance and accessibility — keyboard focus, contrast, and screen-reader landmarks.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap contact-grid">
+      <div>
+        <p>Get in touch</p>
+        <h2>Tell me about your project</h2>
+        <p>I read every message and reply within two working days. The form below is validated entirely in the browser — try submitting it empty to see how it responds.</p>
+      </div>
+      <form id="contactForm" novalidate>
+        <div>
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" required>
+        </div>
+        <div>
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required>
+        </div>
+        <div>
+          <label for="message">What are you building?</label>
+          <textarea id="message" name="message" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Send message</button>
+        <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <h3 style="color:var(--paper);">Mosaic &amp; Mortar</h3>
+      <p>A small studio building considered, accessible interfaces — one breakpoint at a time.</p>
+    </div>
+    <div>
+      <h3 style="color:var(--paper);">Navigate</h3>
+      <p><a href="#work">Work</a></p>
+      <p><a href="#services">Services</a></p>
+      <p><a href="#contact">Contact</a></p>
+    </div>
+    <div>
+      <h3 style="color:var(--paper);">Contact</h3>
+      <p><a href="mailto:hello@mosaicmortar.studio">hello@mosaicmortar.studio</a></p>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    &copy; <span id="year"></span> Mosaic &amp; Mortar. Built with semantic HTML, CSS, and vanilla JavaScript — no frameworks.
+  </div>
+</footer>
+
+<script>
+  // Mobile nav toggle
+  const navToggle = document.getElementById('navToggle');
+  const primaryNav = document.getElementById('primary-nav');
+
+  navToggle.addEventListener('click', () => {
+    const isOpen = primaryNav.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded', String(isOpen));
+  });
+
+  // Close mobile nav after a link is tapped
+  primaryNav.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      primaryNav.classList.remove('open');
+      navToggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  // Basic client-side form validation + state
+  const form = document.getElementById('contactForm');
+  const status = document.getElementById('formStatus');
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = form.name.value.trim();
+    const email = form.email.value.trim();
+    const message = form.message.value.trim();
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!name || !email || !message) {
+      status.textContent = 'Please fill in every field before sending.';
+      status.dataset.state = 'error';
+      return;
+    }
+    if (!emailPattern.test(email)) {
+      status.textContent = 'That email address doesn\u2019t look right — please check it.';
+      status.dataset.state = 'error';
+      return;
+    }
+
+    status.textContent = `Thanks, ${name} — your message is in. I'll reply at ${email} soon.`;
+    status.dataset.state = 'success';
+    form.reset();
+  });
+
+  // Footer year
+  document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+
+</body>
+</html>
